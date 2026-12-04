@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'custom_text.dart';
@@ -39,7 +39,7 @@ class NewsFeedCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundImage: AssetImage(profileImage),
+                  backgroundImage: _imageProvider(profileImage),
                 ),
                 const SizedBox(width: 10),
                 Column(
@@ -82,12 +82,19 @@ class NewsFeedCard extends StatelessWidget {
             ),
             SizedBox(height: ScreenUtil().setHeight(5)),
             if (hasImage)
-              Image.asset(
-                imageAsset,
-                width: double.infinity,
-                height: ScreenUtil().setHeight(300),
-                fit: BoxFit.cover,
-              ),
+              imageAsset.startsWith('http')
+                  ? Image.network(
+                      imageAsset,
+                      width: double.infinity,
+                      height: ScreenUtil().setHeight(300),
+                      fit: BoxFit.cover,
+                    )
+                  : Image.asset(
+                      imageAsset,
+                      width: double.infinity,
+                      height: ScreenUtil().setHeight(300),
+                      fit: BoxFit.cover,
+                    ),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -156,7 +163,7 @@ class NewsFeedCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundImage: AssetImage(commentProfileImage),
+                  backgroundImage: _imageProvider(commentProfileImage),
                 ),
                 SizedBox(width: ScreenUtil().setWidth(6)),
                 Container(
@@ -190,4 +197,25 @@ class NewsFeedCard extends StatelessWidget {
       ),
     );
   }
+
+  ImageProvider<Object> _imageProvider(String image) {
+    return image.startsWith('http') ? NetworkImage(image) : AssetImage(image);
+  }
+}
+
+class PostCard extends NewsFeedCard {
+  const PostCard({
+    super.key,
+    required super.userName,
+    required super.postContent,
+    super.numOfLikes,
+    required super.date,
+    required String profileImageUrl,
+    String? imageUrl,
+  }) : super(
+         profileImage: profileImageUrl,
+         commentProfileImage: profileImageUrl,
+         hasImage: imageUrl != null,
+         imageAsset: imageUrl ?? 'assets/images/owl.jpg',
+       );
 }
