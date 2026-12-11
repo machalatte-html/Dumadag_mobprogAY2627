@@ -1,6 +1,7 @@
 import '../widgets/custom_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../screens/detail_screen.dart';
 
 class Notification extends StatelessWidget {
   const Notification({
@@ -8,44 +9,69 @@ class Notification extends StatelessWidget {
     required this.name,
     required this.post,
     required this.description,
+    this.profileImageUrl = '',
   });
 
   final String name;
   final String post;
   final String description;
+  final String profileImageUrl;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(ScreenUtil().setSp(15)),
-      child: Row(
-        children: [
-          Icon(Icons.person, size: ScreenUtil().setSp(50)),
-          SizedBox(width: ScreenUtil().setWidth(10)),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CustomText(
-                text: name,
-                fontSize: ScreenUtil().setSp(20),
-                color: Colors.black,
-                fontWeight: FontWeight.w800,
-              ),
-              CustomText(
-                text: 'Posted: $post',
-                fontSize: ScreenUtil().setSp(13),
-                color: Colors.black,
-              ),
-              CustomText(
-                text: description,
-                fontSize: ScreenUtil().setSp(12),
-                color: Colors.black,
-                fontStyle: FontStyle.italic,
-              ),
-            ],
+    return InkWell(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => DetailScreen(
+              userName: name,
+              postContent: post,
+              date: 'Notification',
+              profileImageUrl: profileImageUrl,
+            ),
           ),
-          const Spacer(),
-          const Icon(Icons.more_horiz),
-        ],
+        );
+      },
+      child: Container(
+        padding: EdgeInsets.all(ScreenUtil().setSp(15)),
+        child: Row(
+          children: [
+            profileImageUrl.isEmpty
+                ? Icon(Icons.person, size: ScreenUtil().setSp(50))
+                : CircleAvatar(
+                    radius: ScreenUtil().setSp(25),
+                    backgroundImage: profileImageUrl.startsWith('http')
+                        ? NetworkImage(profileImageUrl)
+                        : AssetImage(profileImageUrl),
+                  ),
+            SizedBox(width: ScreenUtil().setWidth(10)),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomText(
+                    text: name,
+                    fontSize: ScreenUtil().setSp(20),
+                    color: Colors.black,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  CustomText(
+                    text: 'Posted: $post',
+                    fontSize: ScreenUtil().setSp(13),
+                    color: Colors.black,
+                  ),
+                  CustomText(
+                    text: description,
+                    fontSize: ScreenUtil().setSp(12),
+                    color: Colors.black,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.more_horiz),
+          ],
+        ),
       ),
     );
   }
